@@ -512,7 +512,7 @@ export const PostScreen = ({
   }, [pf.message.enabled]);
 
   const requestClosePanel = useCallback(() => {
-    if (isTypeBMode && typeBMode?.closeDisabled) return;
+    if (sendingRef.current || (isTypeBMode && typeBMode?.closeDisabled)) return;
     if (!onClose) return;
     onClose();
   }, [isTypeBMode, typeBMode, onClose]);
@@ -637,9 +637,12 @@ export const PostScreen = ({
     async (input: AddHossiiInput) => {
       savePostBubbleColorDraft(selectedPaletteId, selectedColor);
       const accepted = await submitAddHossii(input);
-      if (!accepted) return;
+      if (!accepted) return false;
 
-      if (!currentUser) return;
+      if (!currentUser) {
+        setToast({ message: '気持ちを置いたよ！', type: 'success' });
+        return true;
+      }
 
       const newStampCount = addStamp(currentUser.uid);
       upsertStampCount(currentUser.uid, newStampCount);
@@ -658,17 +661,18 @@ export const PostScreen = ({
         }
         setToast({ message: toastMsg, type: 'success' });
       }
+      return true;
     },
     [selectedPaletteId, selectedColor, submitAddHossii, currentUser],
   );
 
   useEffect(() => {
-    submitFromArduinoRef.current = () => {
+    submitFromArduinoRef.current = async () => {
       if (sendingRef.current) return;
       setSending(true);
       try {
         const parsedTags = parseHashtags('こんにちは');
-        submitBubbleHossii({
+        await submitBubbleHossii({
           message: 'こんにちは',
           emotion: undefined,
           bubbleColor: selectedColor ?? undefined,
@@ -681,6 +685,8 @@ export const PostScreen = ({
           positionY: canvasPosition?.y,
           isPositionFixed: !!canvasPosition,
         });
+      } catch {
+        setToast({ message: '送信を確認できませんでした。スペースを確認してね。', type: 'error' });
       } finally {
         setSending(false);
       }
@@ -740,7 +746,7 @@ export const PostScreen = ({
   }, []);
 
   const handleSubmit = async () => {
-    if (sending || !canPost) return;
+    if (sendingRef.current || !canPost) return;
 
     const pendingTag = normalizeTagInput(hashtagInput);
     const committedHashtags =
@@ -762,6 +768,7 @@ export const PostScreen = ({
       return;
     }
 
+    sendingRef.current = true;
     setSending(true);
 
     try {
@@ -799,7 +806,7 @@ export const PostScreen = ({
             ? areaToPosition(selectedArea)
             : null;
 
-      submitBubbleHossii({
+      const accepted = await submitBubbleHossii({
         message: message.trim(),
         emotion: selectedEmotion ?? undefined,
         bubbleColor: selectedColor ?? undefined,
@@ -812,6 +819,9 @@ export const PostScreen = ({
         positionY: areaPos?.y,
         isPositionFixed: !!areaPos,
       });
+
+      // 失敗時は POST_FAILURE_EVENT が理由を表示する。入力とパネルを保つ。
+      if (!accepted) return;
 
       // クリア（吹き出し色は前回どおり維持 — submitBubbleHossii 内で savePostBubbleColorDraft 済み）
       setSelectedEmotion(null);
@@ -838,7 +848,10 @@ export const PostScreen = ({
           navigate('screen');
         }, 800);
       }
+    } catch {
+      setToast({ message: '送信を確認できませんでした。入力は残っています。', type: 'error' });
     } finally {
+      sendingRef.current = false;
       setSending(false);
     }
   };
@@ -930,7 +943,7 @@ export const PostScreen = ({
             type="button"
             onClick={requestClosePanel}
             className={styles.panelCloseButton}
-            disabled={isTypeBMode && !!typeBMode?.closeDisabled}
+            disabled={sending || (isTypeBMode && !!typeBMode?.closeDisabled)}
             onPointerDown={(e) => e.stopPropagation()}
           >
             ✕ 閉じる
@@ -954,6 +967,8 @@ export const PostScreen = ({
       {/* メインコンテンツ */}
       <main
         className={panelMode ? styles.panelMain : styles.main}
+        aria-busy={sending}
+        inert={sending}
         data-panel-scroll={panelMode ? true : undefined}
       >
         <h2 className={styles.title}>{isTypeBMode ? typeBMode!.prompt : '気持ちを置く 🌸'}</h2>
@@ -1089,7 +1104,8 @@ export const PostScreen = ({
             <CanvasPostEditor
               ref={canvasEditorRef}
               spaceId={getActiveSpace()?.id ?? 'default'}
-              addHossii={(input) => void submitAddHossii(input)}
+              addHossii={submitAddHossii}
+              onSendingChange={setSending}
               panelMode={!!panelMode}
               onClose={onClose}
               onGoToSpace={() => navigate('screen')}
@@ -1494,7 +1510,7 @@ export const PostScreen = ({
 
       {/* Toast */}
       {toast && (
-        <div className={`${styles.toast} ${toast.type === 'success' ? styles.toastSuccess : styles.toastError}`}>
+        <div role={toast.type === 'error' ? 'alert' : 'status'} className={`${styles.toast} ${toast.type === 'success' ? styles.toastSuccess : styles.toastError}`}>
           {toast.message}
         </div>
       )}
