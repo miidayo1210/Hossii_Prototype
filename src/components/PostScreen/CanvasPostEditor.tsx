@@ -45,7 +45,10 @@ const FONT_CLASSES = [
 
 export type CanvasPostEditorProps = {
   spaceId: string;
-  addHossii: (input: AddHossiiInput) => void;
+  /** 投稿が受け付けられたら true。false / 例外のときは入力を残す */
+  addHossii: (input: AddHossiiInput) => Promise<boolean>;
+  /** 送信中は親パネルの操作と閉じる操作を止める */
+  onSendingChange?: (sending: boolean) => void;
   panelMode?: boolean;
   onClose?: () => void;
   onGoToSpace: () => void;
@@ -80,6 +83,7 @@ export const CanvasPostEditor = forwardRef<CanvasPostEditorHandle, CanvasPostEdi
     {
       spaceId,
       addHossii,
+      onSendingChange,
       panelMode,
       onClose,
       onGoToSpace,
@@ -102,6 +106,7 @@ export const CanvasPostEditor = forwardRef<CanvasPostEditorHandle, CanvasPostEdi
     const [stickerSrc, setStickerSrc] = useState<string | null>(null);
     const [stickerPos, setStickerPos] = useState({ x: 50, y: 60 });
     const [submitting, setSubmitting] = useState(false);
+    const submittingRef = useRef(false);
     const [stageW, setStageW] = useState(STAGE_DEFAULT_W);
     const [stageH, setStageH] = useState(STAGE_DEFAULT_H);
     const dragRef = useRef<{
@@ -374,7 +379,7 @@ export const CanvasPostEditor = forwardRef<CanvasPostEditorHandle, CanvasPostEdi
 
     const handleSubmit = async () => {
       const el = stageRef.current;
-      if (!el || submitting) return;
+      if (!el || submittingRef.current) return;
 
       let textsSnapshot = texts;
       if (editingTextId) {
@@ -388,7 +393,9 @@ export const CanvasPostEditor = forwardRef<CanvasPostEditorHandle, CanvasPostEdi
         }
       }
 
+      submittingRef.current = true;
       setSubmitting(true);
+      onSendingChange?.(true);
       try {
         flushSync(() => {
           setTexts(textsSnapshot);
@@ -425,14 +432,24 @@ export const CanvasPostEditor = forwardRef<CanvasPostEditorHandle, CanvasPostEdi
           imageUrl = dataUrl;
         }
 
-        addHossii({
+        const accepted = await addHossii({
           postKind: 'canvas',
           imageUrl,
           message: joinTextBlocksForMessage(textsSnapshot),
           ...(position
             ? { positionX: position.x, positionY: position.y, isPositionFixed: true }
             : {}),
+        }).catch((err: unknown) => {
+          console.error(err);
+          onToast({
+            message: '送信を確認できませんでした。入力は残っています。',
+            type: 'error',
+          });
+          return false;
         });
+
+        // 失敗理由は POST_FAILURE_EVENT で親が表示する。カードとパネルを保つ。
+        if (!accepted) return;
 
         onToast({
           message: continuousPost ? '置いたよ！続けてどうぞ ⭐' : '置いたよ！',
@@ -468,7 +485,9 @@ export const CanvasPostEditor = forwardRef<CanvasPostEditorHandle, CanvasPostEdi
           type: 'error',
         });
       } finally {
+        submittingRef.current = false;
         setSubmitting(false);
+        onSendingChange?.(false);
       }
     };
 

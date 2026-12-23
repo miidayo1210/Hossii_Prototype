@@ -623,13 +623,13 @@ export const SpaceScreen = forwardRef<SpaceScreenHandle, SpaceScreenProps>(funct
   useEffect(() => {
     const onPostFailure = (event: Event) => {
       const detail = (event as CustomEvent<PostFailureDetail>).detail;
-      if (detail?.message) {
+      if (detail?.message && !quickPostOpen) {
         showPaneToast(formatPostFailureForDisplay(detail), 'error');
       }
     };
     window.addEventListener(POST_FAILURE_EVENT, onPostFailure);
     return () => window.removeEventListener(POST_FAILURE_EVENT, onPostFailure);
-  }, [showPaneToast]);
+  }, [showPaneToast, quickPostOpen]);
 
   const showPaneBar =
     shouldShowSpacePaneBar(isAdmin, visiblePanes.length, isVisiting, panesLoading) ||
@@ -827,13 +827,13 @@ export const SpaceScreen = forwardRef<SpaceScreenHandle, SpaceScreenProps>(funct
   }, [isVisiting, isContentArchived, quickPostOpen, resetQuickPostSpeechState]);
 
   const handleQuickPostDockToggle = useCallback(() => {
-    if (isVisiting || isContentArchived) return;
+    if (isVisiting || isContentArchived || postSending) return;
     if (quickPostOpen) {
       handleQuickPostClose();
       return;
     }
     openQuickPost();
-  }, [isVisiting, isContentArchived, quickPostOpen, handleQuickPostClose, openQuickPost]);
+  }, [isVisiting, isContentArchived, postSending, quickPostOpen, handleQuickPostClose, openQuickPost]);
 
   const handleTopRightPostClick = useCallback(() => {
     if (isVisiting) {
@@ -849,9 +849,9 @@ export const SpaceScreen = forwardRef<SpaceScreenHandle, SpaceScreenProps>(funct
     () => ({
       toggleQuickPost: handleQuickPostDockToggle,
       openQuickPost,
-      closeQuickPost: handleQuickPostClose,
+      closeQuickPost: () => { if (!postSending) handleQuickPostClose(); },
     }),
-    [handleQuickPostDockToggle, openQuickPost, handleQuickPostClose]
+    [handleQuickPostDockToggle, openQuickPost, handleQuickPostClose, postSending]
   );
 
   useEffect(() => {
@@ -1923,7 +1923,7 @@ export const SpaceScreen = forwardRef<SpaceScreenHandle, SpaceScreenProps>(funct
       clearTimeout(backgroundPeekTapTimerRef.current);
       backgroundPeekTapTimerRef.current = null;
     }
-    if (isVisiting || isContentArchived) return;
+    if (isVisiting || isContentArchived || postSending) return;
     if (quickPostOpen) {
       handleQuickPostClose();
       return;
@@ -1942,7 +1942,7 @@ export const SpaceScreen = forwardRef<SpaceScreenHandle, SpaceScreenProps>(funct
       setQuickPostOpen(true);
       setQuickPostPos(savedPos);
     }, 320);
-  }, [isVisiting, isContentArchived, quickPostOpen, resetQuickPostSpeechState, shouldMapToSharp, handleQuickPostClose]);
+  }, [isVisiting, isContentArchived, postSending, quickPostOpen, resetQuickPostSpeechState, shouldMapToSharp, handleQuickPostClose]);
 
   const handlePositionSave = useCallback(
     (id: string, x: number, y: number) => {

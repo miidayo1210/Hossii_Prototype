@@ -58,7 +58,7 @@ function renderBubble(props: {
         isActive={false}
         onActivate={() => {}}
         isSelected={props.isSelected}
-        canManageOwn={props.canManageOwn}
+        postActionActor={props.canManageOwn ? 'own' : null}
         animationLevel="none"
       />
     </HossiiActionsContext.Provider>,

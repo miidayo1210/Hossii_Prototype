@@ -169,6 +169,7 @@ export const PostDetailModal = ({
                   onClick={handleLikeClick}
                   disabled={likePending}
                   aria-label="いいね"
+                  aria-pressed={isLiked}
                 >
                   <span className={styles.likeHeart}>{isLiked ? '❤️' : '🤍'}</span>
                   {localLikeCount > 0 && (

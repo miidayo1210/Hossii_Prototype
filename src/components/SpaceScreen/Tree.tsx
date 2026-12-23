@@ -934,6 +934,7 @@ export function BubbleInner({
               }
             }}
             aria-label="いいね"
+            aria-pressed={isLiked}
           >
             {isLiked ? '❤️' : '🤍'}{localLikeCount > 0 && <span>{localLikeCount}</span>}
           </button>
