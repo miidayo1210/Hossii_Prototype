@@ -55,9 +55,10 @@ export const PostDetailModal = ({
   const emoji = hossii.emotion ? EMOJI_BY_EMOTION[hossii.emotion] : null;
   const timestamp = hossii.createdAt.toLocaleString('ja-JP');
   const [localLikeCount, setLocalLikeCount] = useState(hossii.likeCount ?? 0);
-  const [isLiked, setIsLiked] = useState(false);
+  const [localLiked, setIsLiked] = useState(false);
   const [isBouncing, setIsBouncing] = useState(false);
   const [likePending, setLikePending] = useState(false);
+  const isLiked = likePending ? localLiked : (hossii.likedByMe ?? localLiked);
   const [likeError, setLikeError] = useState<string | null>(null);
   const isLoggedIn = !!currentUser;
 
@@ -89,7 +90,7 @@ export const PostDetailModal = ({
     const prevCount = localLikeCount;
     const prevLiked = isLiked;
     const preview = previewOptimisticLikeState({
-      isLoggedIn,
+      isLoggedIn: isLoggedIn || hossii.likedByMe !== undefined,
       wasLiked: isLiked,
       baseCount: localLikeCount,
     });

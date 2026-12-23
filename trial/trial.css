@@ -1,0 +1,33 @@
+.ht-host,.ht-wait,.ht-back,.ht-menu,.ht-prompt,.ht-lost {font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;color:#342957}
+.ht-host,.ht-wait{display:grid;min-height:100dvh;place-items:center;text-align:center;background:radial-gradient(ellipse at 90% 25%,#ffdfeb,transparent 58%),radial-gradient(ellipse at 0 90%,#d9ecff,transparent 64%),#f5f1ff;padding:30px 18px;isolation:isolate;position:relative;overflow:hidden}
+.ht-host:before {position:absolute;inset:0;content:"";z-index:-2;background:radial-gradient(white 1.8px,transparent 2px) 0 0/68px 68px,radial-gradient(white 1px,transparent 2px) 39px 9px/68px 68px}
+.ht-host img{position:absolute;width:clamp(145px,26vw,455px);left:calc(50% + 145px);bottom:10%;transform:rotate(11deg);z-index:-1}
+.ht-host h1 {font-size:clamp(29px,4.7vw,58px);line-height:1.4;margin:14px 0;letter-spacing:.025em}
+.ht-host p{line-height:1.8;font-size:16px}
+.ht-label{font-weight:800;letter-spacing:.12em;color:#6447a7}
+.ht-code{background:white;border-radius:28px;display:grid;width:fit-content;padding:24px;margin:22px auto 16px;gap:11px;justify-items:center;box-shadow:0 10px 50px #6241a11a}
+.ht-code a{font-size:13px;color:#614797;text-underline-offset:4px}
+.ht-host p.ht-note{font-size:13px;color:#4a4168}
+.ht-host button,.ht-menu button,.ht-sheet button {cursor:pointer;background:white;border-radius:32px;border:1px solid #e1dcf3;color:#523e82;font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:10px 18px;box-shadow:0 3px 12px #50337e11}
+.ht-host button,.ht-menu .ht-post{background:#6a45b3;color:white;border-color:transparent}
+.ht-host button{padding:14px 27px}
+.ht-menu,.ht-prompt,.ht-lost{position:fixed;left:50%;transform:translateX(-50%);z-index:205;white-space:nowrap}
+.ht-menu{display:flex;align-items:center;gap:6px;bottom:calc(10px + env(safe-area-inset-bottom));padding:4px;border-radius:32px;background:#fffffff5;box-shadow:0 4px 20px #53488a22}
+.ht-prompt,.ht-lost{pointer-events:none;top:calc(10px + env(safe-area-inset-top));font-weight:650;padding:11px 18px;font-size:14px;border-radius:20px;background:#ffffffeb;box-shadow:0 3px 16px #50337e10}
+.ht-lost{top:calc(92px + env(safe-area-inset-top));background:#ffecc9;color:#744707;z-index:1500}
+.ht-back{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#24204f62;backdrop-filter:blur(6px);padding:15px}
+.ht-sheet{width:min(100%,500px);max-height:88dvh;overflow:auto;background:#f8f6ff;border-radius:26px;padding:22px;box-shadow:0 20px 60px #301b5720}
+.ht-sheet h2{font-size:20px}
+.ht-sheet article{border-radius:18px;padding:18px;background:white;margin:12px 0;overflow-wrap:anywhere}
+.ht-sheet p{white-space:pre-wrap;line-height:1.75;margin:8px 0 14px}
+.ht-sheet small{color:#704b9e;font-weight:600}
+.ht-sheet button[aria-pressed=true]{color:#a42054;background:#ffeff6;border-color:#f8cbe1}
+.ht-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+@media(max-width:540px){.ht-host img{display:none}.ht-menu button{font-size:13px;padding:10px 13px}.ht-sheet{padding:15px}.ht-prompt{font-size:13px}}
+
+.ht-hint{position:fixed;z-index:180;bottom:calc(76px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;font:600 13px/1.65 system-ui,sans-serif;color:#563886;background:white;border-radius:16px;padding:8px 14px;box-shadow:0 4px 18px #48396b16;pointer-events:none}
+[data-trial] {padding-top:0 !important}
+[data-trial="writing"] ~ .ht-hint {display:none}
+.ht-menu,.ht-hint {max-width:calc(100vw - 12px)}
+.ht-hint {text-align:center;white-space:normal;width:max-content}
+@media(max-width:359px){.ht-menu button {font-size:12px;padding:9px 8px}}

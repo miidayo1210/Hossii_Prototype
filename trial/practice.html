@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; frame-src 'self' about:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Hossii ｜ ふたりで今日の発見</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 7% 0,#eeecff,transparent 68%),#faf9f6;color:#342757;font:14px/1.55 'Hiragino Sans','Yu Gothic',sans-serif}
+main{height:100vh;height:100dvh;max-width:1110px;margin:auto;padding:0 24px;display:flex;flex-direction:column}
+header,footer,nav,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:15px 0 9px}
+.brand{font:800 24px/1.2 system-ui;letter-spacing:-.045em;color:#573798;gap:7px}
+.brand svg{width:28px;height:28px;align-self:center}
+.brand small{font:600 14px/1.4 'Hiragino Sans',sans-serif;letter-spacing:.04em;margin-left:8px;color:#655582}
+button{border:1px solid #d8d2e7;border-radius:24px;padding:7px 16px;font:inherit;font-size:13px;font-weight:600;color:#51456b;background:#ffffffab;cursor:pointer}
+button:hover{background:#efe9ff}
+button:focus-visible{outline:3px solid #9678da;outline-offset:2px}
+nav{display:none}
+.area{display:flex;gap:22px;flex:1;min-height:0}
+.guest{display:flex;flex-direction:column;min-width:0;flex:1;gap:8px}
+h2{font-size:13px;letter-spacing:.03em;margin:0 0 0 6px;display:flex;gap:8px;align-items:center;color:#655582}
+h2:before,.choose:before{content:'';width:10px;height:10px;background:#8768dc;border-radius:50%;display:inline-block}
+.guest+.guest h2:before,.choose+.choose:before{background:#eb8b75}
+iframe{width:100%;flex:1;min-height:0;border-radius:26px;border:2px solid white;box-shadow:0 4px 20px #46366c14;background:#f7f4ff}
+footer{font-size:12px;color:#625875;padding:12px 0 16px}
+footer p{margin:0}
+@media(max-width:759px){
+  main{padding:0 8px}
+  header{padding:7px 4px}
+  .brand{font-size:20px}.brand small{font-size:12px;margin:0}
+  nav{display:flex;gap:6px;padding:0 2px 7px}
+  .choose{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border-color:transparent}
+  .choose[aria-pressed=true]{color:#4e3293;background:#e4dcff;border-color:#b7a3ed}
+  .choose+.choose[aria-pressed=true]{color:#833f32;background:#ffe9e0;border-color:#efbcab}
+  h2,.guest:not(.current){display:none}
+  iframe{border-radius:18px}
+  footer{padding:6px 2px max(6px,env(safe-area-inset-bottom));display:block;text-align:center;font-size:11px}
+}
+@media(max-height:540px){header{padding:4px 0}footer{padding:4px 0}footer p:first-child{display:none}.brand small{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#8b69d5" d="M13 2 Q14 -1 15 2 Q17 12 26 14 Q29 15 26 16 Q17 18 15 28 Q14 31 13 28 Q11 18 2 16 Q-1 15 2 14 Q11 12 13 2"/><circle cx="26" cy="5" r="3" fill="#e99a79"/></svg>Hossii<small>ふたりで今日の発見</small></div>
+    <button id="reset" type="button">最初から</button>
+  </header>
+  <nav aria-label="参加画面の切り替え">
+    <button type="button" class="choose" aria-pressed="true">1人目</button>
+    <button type="button" class="choose" aria-pressed="false">2人目</button>
+  </nav>
+  <div class="area">
+    <div class="guest current"><h2>1人目</h2></div>
+    <div class="guest"><h2>2人目</h2></div>
+  </div>
+  <footer><p>それぞれ仮名で参加して、相手の発見に ♡ を送ってみよう。</p><p>この画面だけの体験です。再読み込みで投稿は消えます。</p></footer>
+</main>
+<noscript>ファイルをダウンロードし、ブラウザで開いてください。</noscript>
+<script id="images" type="application/json"><!--IMAGES--></script>
+<script id="guest-css" type="text/plain"><!--CSS--></script>
+<script id="guest-js" type="text/plain"><!--GUEST--></script>
+<script><!--PRACTICE--></script>
+</body>
+</html>
