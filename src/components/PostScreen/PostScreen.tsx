@@ -121,6 +121,7 @@ type TypeBPostMode = {
 };
 
 type Props = {
+  bubbleOnly?: boolean;
   panelMode?: 'side' | 'bottom';
   initialPosition?: { x: number; y: number };
   onClose?: () => void;
@@ -143,6 +144,7 @@ type Props = {
 };
 
 export const PostScreen = ({
+  bubbleOnly = false,
   panelMode,
   initialPosition,
   onClose,
@@ -231,7 +233,7 @@ export const PostScreen = ({
   const numberSectionRef = useRef<HTMLDivElement>(null);
 
   // 連続投稿モード
-  const [continuousPost, setContinuousPost] = useState(() => loadContinuousPost());
+  const [continuousPost, setContinuousPost] = useState(() => !bubbleOnly && loadContinuousPost());
   // await 後も最新のチェック状態で閉じる／遷移を判定する（画像アップロード待ち中に ON にした場合など）
   const continuousPostRef = useRef(continuousPost);
   continuousPostRef.current = continuousPost;
@@ -399,7 +401,7 @@ export const PostScreen = ({
   }, [panelMode, initialPosition, positionSelectorEnabled, selectedArea]);
 
   /** 音声候補の編集モードでは吹き出しのみ（タブ非表示） */
-  const showPostModeTabs = !speechEditMode;
+  const showPostModeTabs = !bubbleOnly && !speechEditMode;
 
   const setToastStable = useCallback(
     (t: ToastState) => {
@@ -970,6 +972,7 @@ export const PostScreen = ({
         aria-busy={sending}
         inert={sending}
         data-panel-scroll={panelMode ? true : undefined}
+        data-bubble-only={bubbleOnly || undefined}
       >
         <h2 className={styles.title}>{isTypeBMode ? typeBMode!.prompt : '気持ちを置く 🌸'}</h2>
 
@@ -1013,7 +1016,7 @@ export const PostScreen = ({
           </div>
         ) : (
           <>
-        {isWebSerialSupported() && (
+        {!bubbleOnly && isWebSerialSupported() && (
           <div className={styles.serialTestRow}>
             <span className={styles.serialTestLabel}>Arduino（テスト）</span>
             {serialUi === 'connected' ? (
@@ -1488,7 +1491,7 @@ export const PostScreen = ({
         )}
 
         {/* 連続投稿チェックボックス（音声候補編集時は非表示） */}
-        {!isTypeBMode && !(speechEditMode && panelMode) && (
+        {!bubbleOnly && !isTypeBMode && !(speechEditMode && panelMode) && (
           <label className={styles.continuousPostLabel}>
             <input
               type="checkbox"

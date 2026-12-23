@@ -211,9 +211,10 @@ export function BubbleInner({
   const { currentUser } = useAuth();
   const isLoggedIn = !!currentUser;
   const [localLikeCount, setLocalLikeCount] = useState(hossii.likeCount ?? 0);
-  const [isLiked, setIsLiked] = useState(false);
+  const [localLiked, setIsLiked] = useState(false);
   const [isBouncing, setIsBouncing] = useState(false);
   const [likePending, setLikePending] = useState(false);
+  const isLiked = likePending ? localLiked : (hossii.likedByMe ?? localLiked);
   const [likeError, setLikeError] = useState<string | null>(null);
   // 案A: 吹き出しホバー中フラグ（0件時はホバーでのみいいねバッジを表示）
   const [isBubbleHovered, setIsBubbleHovered] = useState(false);
@@ -900,7 +901,7 @@ export function BubbleInner({
               const prevCount = localLikeCount;
               const prevLiked = isLiked;
               const preview = previewOptimisticLikeState({
-                isLoggedIn,
+                isLoggedIn: isLoggedIn || hossii.likedByMe !== undefined,
                 wasLiked: isLiked,
                 baseCount: localLikeCount,
               });

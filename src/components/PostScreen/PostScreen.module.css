@@ -1056,3 +1056,14 @@
   color: #7c3aed;
   text-align: center;
 }
+
+.panelMain[data-bubble-only] .title { margin-bottom: .55rem; }
+.panelMain[data-bubble-only] .textarea { height: 4.5rem; }
+.panelMain[data-bubble-only] .submitButton {
+  position: sticky;
+  top: auto;
+  bottom: .25rem;
+  z-index: 1;
+}
+.panelMain[data-bubble-only] .submitShortcutSep,
+.panelMain[data-bubble-only] .submitShortcutHint { display: none; }

@@ -203,12 +203,14 @@ export type SpaceScreenHandle = {
 };
 
 type SpaceScreenProps = {
+  embeddedTrial?: boolean;
+  onGuestLike?: (id: string) => Promise<LikeMutationResult>;
   pendingQuickPostOpen?: boolean;
   onPendingQuickPostConsumed?: () => void;
 };
 
 export const SpaceScreen = forwardRef<SpaceScreenHandle, SpaceScreenProps>(function SpaceScreen(
-  { pendingQuickPostOpen = false, onPendingQuickPostConsumed },
+  { pendingQuickPostOpen = false, onPendingQuickPostConsumed, onGuestLike, embeddedTrial = false },
   ref
 ) {
   const {
@@ -1103,7 +1105,7 @@ export const SpaceScreen = forwardRef<SpaceScreenHandle, SpaceScreenProps>(funct
       throw new Error('[SpaceScreen] likes disabled for archived content');
     }
     try {
-      const result = await mutateLike(hossiiId, currentUser?.uid);
+      const result = await (onGuestLike ? onGuestLike(hossiiId) : mutateLike(hossiiId, currentUser?.uid));
       updateHossiiLikeCountAction(hossiiId, result.likeCount);
       if (isVisiting) {
         patchVisitingHossiiLikeCount(hossiiId, result.likeCount);
@@ -1119,6 +1121,7 @@ export const SpaceScreen = forwardRef<SpaceScreenHandle, SpaceScreenProps>(funct
   }, [
     isContentArchived,
     currentUser?.uid,
+    onGuestLike,
     updateHossiiLikeCountAction,
     isVisiting,
     patchVisitingHossiiLikeCount,
@@ -2126,6 +2129,7 @@ export const SpaceScreen = forwardRef<SpaceScreenHandle, SpaceScreenProps>(funct
     : '画面をダブルクリックするか、\n右上の「投稿する」から投稿できるよ。';
 
   const welcomeGuideAllowed =
+    !embeddedTrial &&
     !!welcomeGuideSpaceKey &&
     !isVisiting &&
     !isContentArchived &&
@@ -2300,6 +2304,7 @@ export const SpaceScreen = forwardRef<SpaceScreenHandle, SpaceScreenProps>(funct
 
   // ダブルタップ投稿ヒント: スマホ縦でパネルが閉じている間だけ表示
   const showDoubleTapHint =
+    !embeddedTrial &&
     isMobilePortrait &&
     !isVisiting &&
     !isContentArchived &&
@@ -2397,6 +2402,7 @@ export const SpaceScreen = forwardRef<SpaceScreenHandle, SpaceScreenProps>(funct
   const quickPostPanel = (
     <PostScreen
       key={postScreenKey}
+      bubbleOnly={embeddedTrial}
       panelMode={mobilePostSplit ? 'bottom' : 'side'}
       initialPosition={quickPostPos ?? undefined}
       initialMessage={speechPostInitialMessage}
@@ -2436,6 +2442,7 @@ export const SpaceScreen = forwardRef<SpaceScreenHandle, SpaceScreenProps>(funct
   return (
     <div
       ref={attachSpaceRoot}
+      data-trial={embeddedTrial ? (quickPostOpen ? 'writing' : 'viewing') : undefined}
       className={`${styles.container} ${immersiveLayout ? styles.containerImmersive : ''} ${scaledUp ? styles.containerScaledScroll : ''} ${showPaneBar ? styles.containerWithPaneBar : ''} ${mobilePostLandscapeSplit ? styles.containerMobilePostLandscapeSplit : ''} ${mobilePostSplit ? styles.containerMobilePostSheetOpen : ''}`}
     >
       <ScaledContent
@@ -2893,7 +2900,7 @@ export const SpaceScreen = forwardRef<SpaceScreenHandle, SpaceScreenProps>(funct
       )}
 
       {/* スペースタイトル pill バッジ（モバイル専用・書き出し対象外） */}
-      <div ref={spaceTitleRowRef} className={styles.spaceTitleRow} data-space-export="exclude">
+      {!embeddedTrial && <div ref={spaceTitleRowRef} className={styles.spaceTitleRow} data-space-export="exclude">
         <div className={styles.spaceTitle}>
           <span className={styles.spaceTitleDot} />
           <span className={styles.spaceTitleText}>{spaceForVisual?.name ?? 'My Space'}</span>
@@ -2904,7 +2911,7 @@ export const SpaceScreen = forwardRef<SpaceScreenHandle, SpaceScreenProps>(funct
             className={styles.spaceTitleDescription}
           />
         )}
-      </div>
+      </div>}
 
       {showPaneBar && (
         <SpacePaneBar
@@ -2928,7 +2935,7 @@ export const SpaceScreen = forwardRef<SpaceScreenHandle, SpaceScreenProps>(funct
         />
       )}
       {/* 右上: 書き出し / 投稿数バッジ / 投稿順ツールバー / タグ・星 */}
-      {(showPostCountBadge ||
+      {!embeddedTrial && (showPostCountBadge ||
         (layoutMode === 'ordered' && viewMode !== 'slideshow') ||
         (layoutMode === 'byAuthor' && viewMode !== 'slideshow') ||
         showSpaceExportButton ||
@@ -3247,7 +3254,7 @@ export const SpaceScreen = forwardRef<SpaceScreenHandle, SpaceScreenProps>(funct
       )}
 
       {/* PC版のみ表示: トップバー、右上メニュー、左コントロールバー、QR */}
-      {viewMode !== 'slideshow' && (
+      {!embeddedTrial && viewMode !== 'slideshow' && (
         <>
           <TopBar
             description={
@@ -3396,7 +3403,7 @@ export const SpaceScreen = forwardRef<SpaceScreenHandle, SpaceScreenProps>(funct
           />
         </FloatingPanelShell>
       )}
-      {viewMode !== 'slideshow' && qrPanelVisible && !isMobileLandscape && <QRCodePanel />}
+      {!embeddedTrial && viewMode !== 'slideshow' && qrPanelVisible && !isMobileLandscape && <QRCodePanel />}
 
       {/* 書き出し前置き設定モーダル */}
       {spaceExportModalOpen && !spaceExportBusy && (
